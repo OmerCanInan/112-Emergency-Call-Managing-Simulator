@@ -1,0 +1,15 @@
+# Gizli ayarlar — asla depoya girmez
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Çalışma sırasında oluşan dosyalar (günlük, arşiv, kullanıcılar/şifre özetleri)
+calisma/
+
+# Editör / işletim sistemi
+.vscode/
+.idea/
+Thumbs.db

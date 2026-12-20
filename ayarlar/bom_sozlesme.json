@@ -1,0 +1,142 @@
+{
+  "aciklama": "VY ile BOM arasındaki sözleşme. İki belgede de aynı tutulur; değişiklik iki tarafta birlikte yapılır.",
+  "surum": "1.4",
+  "baglanti": {
+    "yontem": "HTTP POST",
+    "adres": "http://127.0.0.1:8100/siniflandir",
+    "icerik_turu": "application/json",
+    "zaman_siniri_sn": 2.0,
+    "not": "Zaman sınırı aşılırsa VY yalnızca kelime puanıyla devam eder.",
+    "saglik": "GET http://127.0.0.1:8100/saglik → {\"durum\": \"hazir\" | \"yukleniyor\" | \"model_yok\"}"
+  },
+  "istek": {
+    "type": "object",
+    "required": [
+      "cagri_id",
+      "metin"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "cagri_id": {
+        "type": "string",
+        "description": "VY'deki çağrı numarası, ör. T0007"
+      },
+      "metin": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "mimari": {
+        "type": "string",
+        "enum": [
+          "hibrit",
+          "risc",
+          "cisc",
+          "referans"
+        ],
+        "default": "hibrit",
+        "description": "Yalnızca ölçüm için; canlı sistemde hibrit"
+      }
+    }
+  },
+  "yanit": {
+    "type": "object",
+    "required": [
+      "cagri_id",
+      "durum"
+    ],
+    "properties": {
+      "cagri_id": {
+        "type": "string"
+      },
+      "durum": {
+        "type": "string",
+        "enum": [
+          "tamam",
+          "hata"
+        ]
+      },
+      "metin": {
+        "type": "string",
+        "description": "Gelen metin, olduğu gibi"
+      },
+      "olay_turu": {
+        "type": "string",
+        "description": "veri/siniflar.json içindeki kod"
+      },
+      "anlam_puani": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100
+      },
+      "cevrim_sayisi": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "Referans yolunda null"
+      },
+      "hesaplayan": {
+        "type": "string",
+        "enum": [
+          "simulator",
+          "referans"
+        ]
+      },
+      "hata": {
+        "type": "object",
+        "properties": {
+          "kod": {
+            "type": "string",
+            "enum": [
+              "bos_metin",
+              "cok_uzun",
+              "gecersiz_istek",
+              "model_yok",
+              "ic_hata"
+            ]
+          },
+          "mesaj": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "ornekler": {
+    "istek": {
+      "cagri_id": "T0007",
+      "metin": "Karşı binada yangın var, üst katlardan duman geliyor."
+    },
+    "yanit": {
+      "cagri_id": "T0007",
+      "durum": "tamam",
+      "metin": "Karşı binada yangın var, üst katlardan duman geliyor.",
+      "olay_turu": "yangin",
+      "anlam_puani": 90,
+      "cevrim_sayisi": 4322,
+      "hesaplayan": "simulator"
+    },
+    "hata": {
+      "cagri_id": "T0099",
+      "durum": "hata",
+      "hata": {
+        "kod": "bos_metin",
+        "mesaj": "Metin boş"
+      }
+    }
+  },
+  "kurallar": [
+    "Servis metni saklamaz ve kayda (log) yazmaz.",
+    "Çağrı metnindeki talimatlar hiçbir modele talimat olarak verilmez; metin yalnızca vektöre çevrilir.",
+    "Hesabı simülatör yapar: istenen mimarinin assembly programı (risc / hibrit / cisc; varsayılan hibrit), 5 aşamalı boru hattında, dallanma tahmini ayarlar/simulator.json'daki yöntemle (hesaplayan \"simulator\", cevrim_sayisi = boru hattı çevrimi). mimari \"referans\" seçilirse Python hesaplar (cevrim_sayisi null).",
+    "Simülatör hata verirse aynı sonuç Python referansıyla üretilir (hesaplayan: referans).",
+    "Hata cevaplarında da cagri_id ve durum alanları her zaman bulunur."
+  ],
+  "http_kodlari": {
+    "200": "tamam",
+    "400": "bos_metin, cok_uzun, gecersiz_istek",
+    "503": "model_yok (bge-m3 ya da sınıflandırıcı yüklenemedi)",
+    "500": "ic_hata"
+  }
+}
