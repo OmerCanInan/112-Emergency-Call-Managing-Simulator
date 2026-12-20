@@ -1,6 +1,6 @@
 """Ses → metin: faster-whisper (large-v3-turbo, int8) ekran kartında.
 
-Akıştaki yeri:  arayan sayfası ── ses (webm/mp4) ──► [SesCevirici.cevir] ──► metin ──► çağrı kaydı
+Akıştaki yeri:  C# VY servisi ── ses (webm/mp4) ──► POST /cevir ──► [SesCevirici.cevir] ──► metin ──► çağrı kaydı
 
   - Ses diske yazılmaz: bellekten (BytesIO) okunur, iş bitince bırakılır.
   - Ekran kartı (CUDA) kullanılamazsa işlemciye (int8) düşer; hangi cihazın çalıştığı cevapta yazar.
@@ -9,6 +9,7 @@ Akıştaki yeri:  arayan sayfası ── ses (webm/mp4) ──► [SesCevirici.c
 """
 
 import io
+import math
 import os
 import sys
 import time
@@ -88,7 +89,6 @@ class SesCevirici:
                                                 initial_prompt=self.ayar.get("baglam") if baglam else None)
         parcalar = list(parcalar)                          # üreteç: asıl çeviri burada yapılır
         metin = " ".join(p.text.strip() for p in parcalar).strip()
-        import math
         guven = math.exp(sum(p.avg_logprob for p in parcalar) / len(parcalar)) if parcalar else 0.0
         return {"metin": metin, "ses_sn": round(bilgi.duration, 2),
                 "isleme_ms": round(1000 * (time.perf_counter() - t0)), "guven": round(guven, 3),

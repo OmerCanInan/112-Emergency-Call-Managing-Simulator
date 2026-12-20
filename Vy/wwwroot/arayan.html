@@ -42,7 +42,7 @@ h1{font-size:22px;margin:0 0 4px;font-weight:600}
 <script>
 {
 const $=i=>document.getElementById(i);
-const EN_UZUN=60;                 // sn (ayarlar/vy.json → ses.en_uzun_sn ile aynı)
+let EN_UZUN=60;                   // sn; açılışta /saglik'tan okunur (ayarlar/vy.json → ses.en_uzun_sn)
 let konum={lat:null,lon:null,dogruluk:null}, kaydedici=null, parcalar=[], baslangic=0, saat=null, elendi=false;
 
 function konumKutusu(sinif,yazi){const k=$("konum");k.className=sinif;k.textContent=yazi}
@@ -103,6 +103,8 @@ async function gonder(blob){
 }
 $("dugme").addEventListener("click",()=>{if(kaydedici&&kaydedici.state==="recording")bitir();else basla()});
 
+fetch("saglik").then(r=>r.json()).then(s=>{EN_UZUN=s.en_uzun_sn||EN_UZUN;
+  if(s.ses!=="hazir")$("durum").textContent="Ses sistemi hazırlanıyor; çağrınız alınamayabilir.";}).catch(()=>{});
 if(!window.isSecureContext){konumKutusu("ret","Mikrofon ve konum için sayfa HTTPS ile açılmalı.");}
 else konumSor();
 }

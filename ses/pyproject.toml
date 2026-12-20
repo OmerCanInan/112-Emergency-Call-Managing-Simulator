@@ -1,8 +1,7 @@
 [project]
-name = "vy-calisma"
+name = "ses-servisi"
 version = "0.1.0"
-description = "112 Acil Çağrı — Veri Yapıları projesi (çağrı önceliklendirme, birleştirme, sevk)"
-readme = "README.md"
+description = "112 VY projesi — ses servisi: Whisper ile ses → metin (ekran kartında)"
 authors = [
     { name = "OmerCanInan", email = "omer1243a@gmail.com" }
 ]
@@ -10,15 +9,16 @@ requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.168.3",
     "faster-whisper>=1.2.1",
-    "httpx>=0.29.0",
     "nvidia-cublas-cu12==12.9.2.10",
     "nvidia-cudnn-cu12==9.*",
     "python-multipart>=0.0.37",
     "uvicorn>=0.58.0",
 ]
 
-[project.scripts]
-vy-calisma = "vy_calisma:main"
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+]
 
 [build-system]
 requires = ["uv_build>=0.13.7,<0.14.0"]

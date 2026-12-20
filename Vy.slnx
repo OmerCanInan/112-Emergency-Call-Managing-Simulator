@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Vy.Testler/Vy.Testler.csproj" />
+  <Project Path="Vy/Vy.csproj" />
+</Solution>

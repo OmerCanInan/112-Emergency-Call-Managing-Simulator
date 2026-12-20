@@ -1,4 +1,4 @@
-from .uygulama import main
+from .servis import main
 
 if __name__ == "__main__":
     main()

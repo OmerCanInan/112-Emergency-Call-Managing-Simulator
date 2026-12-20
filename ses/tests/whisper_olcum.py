@@ -5,7 +5,7 @@
   uv run python tests/whisper_olcum.py ses1.m4a ses2.webm ← dosyaları çevirir, süreleri yazar
   ... --cpu                                                ← karşılaştırma için işlemcide de çevirir
   ... --baglamsiz                                          ← her dosyayı bağlam cümlesiyle ve onsuz çevirir
-  uv run python tests/whisper_olcum.py tests/ses_ornekleri/*.webm --baglamsiz   ← hazır örnekler
+  uv run python tests/whisper_olcum.py tests/ses_ornekleri/*.webm --baglamsiz   ← hazır örnekler (ses/ klasöründe)
 
 Hedef: 20 sn'lik çağrı ekran kartında ≤ 3 sn.
 Ses dosyası kaydetmek için: telefonun ses kaydedicisi ya da arayan sayfası (sonuç kartında süre yazar).
@@ -19,8 +19,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from vy_calisma.ayar import ayar_yukle  # noqa: E402
-from vy_calisma.ses.whisper import SesCevirici, cuda_kutuphanelerini_bul  # noqa: E402
+from ses_servisi.ayar import ayar_yukle  # noqa: E402
+from ses_servisi.whisper import SesCevirici, cuda_kutuphanelerini_bul  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("dosyalar", nargs="*")

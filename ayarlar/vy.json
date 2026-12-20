@@ -1,15 +1,19 @@
 {
-  "aciklama": "VY sisteminin ayarları. Sayılar kodda değil burada durur.",
-  "surum": "1.0",
+  "aciklama": "VY sisteminin ayarları. C# servisi 'servis' ve 'konum' kısımlarını, Python ses servisi 'ses' kısmını okur.",
+  "surum": "1.1",
   "servis": {
     "adres": "127.0.0.1",
     "kapi": 8200,
     "ag_adresi": "0.0.0.0",
     "ag_notu": "--ag ile açılınca telefonlar aynı Wi-Fi'den bağlanır; HTTPS sertifikası calisma/sertifika/ içinde olmalı (mikrofon için şart).",
     "sertifika": "calisma/sertifika/sertifika.pem",
-    "anahtar": "calisma/sertifika/anahtar.pem"
+    "anahtar": "calisma/sertifika/anahtar.pem",
+    "ses_servisi": "http://127.0.0.1:8300",
+    "ses_zaman_siniri_sn": 15
   },
   "ses": {
+    "adres": "127.0.0.1",
+    "kapi": 8300,
     "model": "large-v3-turbo",
     "cihaz": "cuda",
     "hesaplama": "int8_float16",
@@ -20,7 +24,7 @@
     "baglam_notu": "Whisper'a çeviriden önce verilen bağlam cümlesi (initial_prompt). Model bu kelimeleri beklediği için yakın seslerde onları seçer. Fazla yönlendirirse söylenmeyeni 'duyabilir': ölçümle denetlenir (whisper_olcum.py --baglamsiz).",
     "en_uzun_sn": 60,
     "en_buyuk_bayt": 5000000,
-    "not": "Ekran kartı yoksa ya da CUDA kütüphaneleri eksikse işlemciye (int8) düşer; cevapta 'cihaz' alanı hangisinin çalıştığını söyler."
+    "not": "Python ses servisi (ses/). Yalnızca bu bilgisayardan erişilir; C# servisi sesi buraya iletir. Ekran kartı yoksa işlemciye (int8) düşer."
   },
   "konum": {
     "sinir_kutusu": {
