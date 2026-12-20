@@ -1,0 +1,37 @@
+{
+  "aciklama": "VY sisteminin ayarları. Sayılar kodda değil burada durur.",
+  "surum": "1.0",
+  "servis": {
+    "adres": "127.0.0.1",
+    "kapi": 8200,
+    "ag_adresi": "0.0.0.0",
+    "ag_notu": "--ag ile açılınca telefonlar aynı Wi-Fi'den bağlanır; HTTPS sertifikası calisma/sertifika/ içinde olmalı (mikrofon için şart).",
+    "sertifika": "calisma/sertifika/sertifika.pem",
+    "anahtar": "calisma/sertifika/anahtar.pem"
+  },
+  "ses": {
+    "model": "large-v3-turbo",
+    "cihaz": "cuda",
+    "hesaplama": "int8_float16",
+    "cpu_hesaplama": "int8",
+    "dil": "tr",
+    "isin_genisligi": 5,
+    "baglam": "112 acil çağrı merkezi. Arayan acil durumu ve adresi anlatıyor: yangın, kaza, ambulans, nefes alamıyor, bilinci kapalı, yaralı. Erzurum, Yakutiye, Palandöken, Aziziye.",
+    "baglam_notu": "Whisper'a çeviriden önce verilen bağlam cümlesi (initial_prompt). Model bu kelimeleri beklediği için yakın seslerde onları seçer. Fazla yönlendirirse söylenmeyeni 'duyabilir': ölçümle denetlenir (whisper_olcum.py --baglamsiz).",
+    "en_uzun_sn": 60,
+    "en_buyuk_bayt": 5000000,
+    "not": "Ekran kartı yoksa ya da CUDA kütüphaneleri eksikse işlemciye (int8) düşer; cevapta 'cihaz' alanı hangisinin çalıştığını söyler."
+  },
+  "konum": {
+    "sinir_kutusu": {
+      "guney": 39.84,
+      "bati": 41.08,
+      "kuzey": 39.97,
+      "dogu": 41.4
+    },
+    "sinir_notu": "Yol ağının indirildiği kutu (BOM deposu, harita/indir.py → KUTU): Erzurum merkez ve çevresi (Yakutiye, Palandöken, Aziziye/Ilıca). Rota bu ağ üzerinde hesaplanacağı için hizmet alanı da bu.",
+    "belirsiz_esik_m": 500,
+    "disarida_mesaji": "Bu sistem yalnızca Erzurum merkez ve çevresine hizmet veriyor. Bulunduğunuz yerin 112 merkezini arayın.",
+    "konumsuz_mesaji": "Konumunuz alınamadı. Çağrınız yine alınacak; lütfen adresinizi söyleyin."
+  }
+}
