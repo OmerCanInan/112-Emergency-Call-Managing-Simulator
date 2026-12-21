@@ -12,6 +12,7 @@ using Microsoft.Extensions.Logging;
 using Vy;
 using Vy.Motor;
 using Vy.Servis;
+using Vy.Yapilar;
 
 int hata = 0;
 void Kontrol(string ad, bool kosul)
@@ -142,6 +143,39 @@ Kontrol("ses servisi kapalı → 503 ses_servisi_yok",
         r.StatusCode == HttpStatusCode.ServiceUnavailable && (await Govde(r)).GetProperty("hata").GetProperty("kod").GetString() == "ses_servisi_yok");
 Kontrol("ses servisi kapalı → /saglik 'ulasilamiyor'", (await Govde(await ist3.GetAsync("saglik"))).GetProperty("ses").GetString() == "ulasilamiyor");
 await app3.StopAsync();
+
+// ---------------------------------------------------------------- hash tablosu
+Kontrol("FNV-1a bilinen değer: \"a\" → 0xE40C292C, \"\" → 0x811C9DC5",
+        HashTablosu<int>.Fnv1a("a") == 0xE40C292C && HashTablosu<int>.Fnv1a("") == 0x811C9DC5);
+var ht = new HashTablosu<string>();
+ht.Ekle("C000001", "yangın");
+ht.Ekle("C000002", "kaza");
+ht.Ekle("C000001", "yangın (güncel)");
+Kontrol("ekle + bul + güncelle: aynı anahtar ikinci kez eklenince değeri değişir, adet 2",
+        ht.Bul("C000001", out var d1) && d1 == "yangın (güncel)" && ht.Adet == 2);
+Kontrol("olmayan anahtar bulunmuyor", !ht.Bul("C999999", out _));
+Kontrol("sil: silinen bulunmuyor, diğeri duruyor, adet 1",
+        ht.Sil("C000002") && !ht.Bul("C000002", out _) && ht.Bul("C000001", out _) && ht.Adet == 1 && !ht.Sil("C000002"));
+
+var buyuk = new HashTablosu<int>();
+for (int i = 1; i <= 10_000; i++) buyuk.Ekle($"C{i:D6}", i);
+bool hepsi = true;
+for (int i = 1; i <= 10_000; i++) hepsi &= buyuk.Bul($"C{i:D6}", out var v) && v == i;
+Kontrol($"10.000 kayıt: büyütmeden sonra hepsi yerinde · {buyuk.CekmeceSayisi} çekmece, {buyuk.BuyutmeSayisi} büyütme, en uzun zincir {buyuk.EnUzunZincir()}",
+        hepsi && buyuk.Adet == 10_000 && buyuk.CekmeceSayisi == 16_384 && buyuk.Adet <= HashTablosu<int>.EnFazlaDoluluk * buyuk.CekmeceSayisi);
+buyuk.SayaclariSifirla();
+for (int i = 1; i <= 10_000; i++) buyuk.Bul($"C{i:D6}", out _);
+Kontrol($"10.000 aramada arama başına ortalama {(double)buyuk.Karsilastirma / 10_000:F2} karşılaştırma (O(1))",
+        buyuk.Karsilastirma < 2 * 10_000);
+
+var dar = new HashTablosu<int>(4, buyusun: false);           // 4 çekmece, büyümez: zorla çakışma
+for (int i = 0; i < 100; i++) dar.Ekle($"K{i}", i);
+bool darHepsi = true;
+for (int i = 0; i < 100; i++) darHepsi &= dar.Bul($"K{i}", out var v) && v == i;
+for (int i = 0; i < 100; i += 2) darHepsi &= dar.Sil($"K{i}");
+for (int i = 0; i < 100; i++) darHepsi &= dar.Bul($"K{i}", out _) == (i % 2 == 1);
+Kontrol($"çakışma: 4 çekmecede 100 kayıt (en uzun zincir {dar.EnUzunZincir()}), ekle/bul/sil zincirin her yerinde doğru",
+        darHepsi && dar.Adet == 50);
 
 Console.WriteLine(hata == 0 ? "\nHEPSİ GEÇTİ" : $"\n{hata} HATA");
 return hata == 0 ? 0 : 1;

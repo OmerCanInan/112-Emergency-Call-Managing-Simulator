@@ -14,11 +14,12 @@ Bütün veriler kurgusaldır; gerçek 112 sistemi değildir.
 
 ```
 Vy.slnx            C# çözümü
-Vy/                C# ana sistem (Program.cs, Ayarlar.cs, Motor/, Servis/, wwwroot/)
+Vy/                C# ana sistem (Program.cs, Ayarlar.cs, Motor/, Servis/, Yapilar/, wwwroot/)
 Vy.Testler/        C# testleri
 ses/               Python ses servisi (uv projesi)
 ayarlar/vy.json    ortak ayarlar (sayılar kodda değil burada)
 veri/              kurgusal test çağrıları, riskli ifadeler
+Directory.Build.props  derleme çıktıları → calisma/derleme/ (git'e girmez)
 ```
 
 ## Gerekenler
