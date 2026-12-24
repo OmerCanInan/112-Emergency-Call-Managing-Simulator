@@ -15,13 +15,12 @@ obj/
 # Çalışma sırasında oluşan dosyalar (sertifikalar, günlük, arşiv, şifre özetleri)
 calisma/
 
-# Ses kayıtları kişisel veridir: depoya yalnızca sentetik örnekler girer
+# Ses kayıtları kişisel veridir, depoya girmez
 *.mp4
 *.m4a
 *.wav
 *.ogg
 *.webm
-!ses/tests/ses_ornekleri/*.webm
 
 # Editör / işletim sistemi
 .vscode/

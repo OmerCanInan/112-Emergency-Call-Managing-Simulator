@@ -14,7 +14,7 @@
 //
 // Sayaçlar (Big-O ölçümü ve görüntüleyici için): Karsilastirma, BuyutmeSayisi.
 
-namespace Vy.Yapilar;
+namespace Vy.VeriYapilari;
 
 public class HashTablosu<TDeger>
 {
@@ -35,7 +35,7 @@ public class HashTablosu<TDeger>
     public long Karsilastirma { get; private set; }     // anahtar karşılaştırma sayısı (toplam)
     public int BuyutmeSayisi { get; private set; }
 
-    // baslangic: 2'nin kuvvetine yukarı yuvarlanır.  buyusun=false yalnızca deneyler içindir (sabit çekmece).
+    // baslangic: 2'nin kuvvetine yukarı yuvarlanır.  buyusun=false: çekmece sayısı sabit kalır (çakışma testleri için).
     public HashTablosu(int baslangic = 16, bool buyusun = true)
     {
         int n = 1;

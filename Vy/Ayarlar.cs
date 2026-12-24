@@ -1,6 +1,6 @@
-// Ayarlar: depo kökündeki ayarlar/vy.json (Python ses servisiyle ortak dosya).
+// Ayarlar: depo kökündeki ayarlar/vy.json.
 // JSON'daki "belirsiz_esik_m" gibi adlar, C#'taki BelirsizEsikM özelliğine kendiliğinden eşlenir
-// (SnakeCaseLower adlandırma kuralı). JSON'da olup burada olmayan alanlar (ör. "model") yok sayılır.
+// (SnakeCaseLower adlandırma kuralı). JSON'da olup burada olmayan alanlar (ör. "aciklama") yok sayılır.
 //
 // C'den farkı: "record", alanları bir kez kurulup değişmeyen küçük bir struct gibidir;
 // eşitlik karşılaştırması ve yazdırma kendiliğinden gelir.
@@ -14,18 +14,16 @@ public record SinirKutusu(double Guney, double Bati, double Kuzey, double Dogu);
 
 public record KonumAyari(SinirKutusu SinirKutusu, double BelirsizEsikM, string DisaridaMesaji, string KonumsuzMesaji);
 
-public record ServisAyari(string Adres, int Kapi, string AgAdresi, string Sertifika, string Anahtar,
-                          string SesServisi, int SesZamanSiniriSn);
+public record ServisAyari(string Adres, int Kapi, string AgAdresi, string Sertifika, string Anahtar);
 
-public record SesAyari(int EnUzunSn, long EnBuyukBayt);
+public record CagriAyari(int EnUzunMetin);
 
-public record VyAyar(ServisAyari Servis, SesAyari Ses, KonumAyari Konum)
+public record VyAyar(ServisAyari Servis, CagriAyari Cagri, KonumAyari Konum)
 {
     // JSON okurken ve yazarken ortak kurallar: alan adları küçük_harf_alt_çizgi, Türkçe harfler kaçışsız.
     public static readonly JsonSerializerOptions Json = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
-        PropertyNameCaseInsensitive = true,
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
