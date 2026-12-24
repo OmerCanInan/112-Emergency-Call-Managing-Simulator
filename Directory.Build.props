@@ -1,7 +1,0 @@
-<Project>
-  <!-- Derleme çıktıları (bin/obj) kod klasörlerine değil calisma/derleme altına gider -->
-  <PropertyGroup>
-    <UseArtifactsOutput>true</UseArtifactsOutput>
-    <ArtifactsPath>$(MSBuildThisFileDirectory)calisma/derleme</ArtifactsPath>
-  </PropertyGroup>
-</Project>
