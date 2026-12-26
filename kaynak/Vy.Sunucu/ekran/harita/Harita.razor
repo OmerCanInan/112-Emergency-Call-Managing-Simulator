@@ -1,0 +1,99 @@
+@namespace Vy.Sunucu.Ekran.Harita_
+@implements IAsyncDisposable
+@inject IJSRuntime Js
+<section class="panel harita @(KonumSeciliyor ? "secim" : "")" aria-label="Harita">
+    <svg @ref="_svg" viewBox="9000 2700 9800 7600" role="group" aria-label="Erzurum merkez haritası">
+        <YolKatmani />
+        @if (Rota != null) { <RotaCizgisi Rota="Rota" /> }
+        @for (var i = 0; i < Birimler.Length; i++)
+        {
+            var b = Birimler[i];
+            <BirimIsareti @key="@("b" + b.No)" Birim="b" Sira="Sira(i)" X="YerX(b)" Y="YerY(b)" Vurgulu="@(b.No == RotaBirimi)" />
+        }
+        @foreach (var o in Olaylar)
+        {
+            if (o.Enlem != null && o.No != SeciliNo) { <OlayIsareti @key="o.No" Olay="o" Secili="false" Sec="Sec" /> }
+        }
+        @if (SeciliOlay is { Enlem: not null } s) { <OlayIsareti @key="s.No" Olay="s" Secili="true" Sec="Sec" /> }
+        @if (YeniKonum is { } y)
+        {
+            <g transform="translate(@Bicim.Svg(HaritaOlcu.X(y.Boylam)) @Bicim.Svg(HaritaOlcu.Y(y.Enlem)))"><g class="isaret yeni"><circle r="11" /><circle r="3" /></g></g>
+        }
+    </svg>
+    <div class="dugmeler">
+        <button type="button" aria-label="Yakınlaştır" @onclick="@(() => Cagir("yakinlastir", 0.6))">+</button>
+        <button type="button" aria-label="Uzaklaştır" @onclick="@(() => Cagir("yakinlastir", 1.7))">−</button>
+        <button type="button" @onclick="@(() => Cagir("basa"))">Şehir</button>
+    </div>
+    @if (KonumSeciliyor) { <p class="ipucu" role="status">Çağrının yerini haritada tıkla.</p> }
+    else if (SeciliOlay is { Enlem: null }) { <p class="ipucu">Seçili olayın konumu yok.</p> }
+    <p class="kunye">
+        <span class="kutu ambulans">A</span>Ambulans <span class="kutu polis">P</span>Polis <span class="kutu itfaiye">İ</span>İtfaiye
+        <span class="kaynak">Harita verisi © OpenStreetMap katkıcıları</span>
+    </p>
+</section>
+@code {
+    private ElementReference _svg;
+    private IJSObjectReference? _modul, _harita;
+    private DotNetObjectReference<Harita>? _ben;
+    private int? _odak;
+
+    [Parameter, EditorRequired] public OlayOzeti[] Olaylar { get; set; } = [];
+    [Parameter, EditorRequired] public BirimGorunumu[] Birimler { get; set; } = [];
+    [Parameter] public OlayOzeti? SeciliOlay { get; set; }
+    [Parameter] public RotaCizimi? Rota { get; set; }
+    [Parameter] public int? RotaBirimi { get; set; }
+    [Parameter] public bool KonumSeciliyor { get; set; }
+    [Parameter] public (double Enlem, double Boylam)? YeniKonum { get; set; }
+    [Parameter] public EventCallback<int> Sec { get; set; }
+    [Parameter] public EventCallback<(double Enlem, double Boylam)> KonumSecildi { get; set; }
+
+    private int? SeciliNo => SeciliOlay?.No;
+
+    // Olay yerindeki birim olayın yanında, ötekiler istasyonlarında durur.
+    private OlayOzeti? Yer(BirimGorunumu b) =>
+        b.Durum == BirimDurumu.OlayYerinde ? Array.Find(Olaylar, o => o.No == b.OlayNo && o.Enlem != null) : null;
+    private double YerX(BirimGorunumu b) => HaritaOlcu.X(Yer(b)?.Boylam ?? b.Boylam);
+    private double YerY(BirimGorunumu b) => HaritaOlcu.Y(Yer(b)?.Enlem ?? b.Enlem);
+
+    // Aynı yerdeki birimler üst üste binmesin diye yan yana dizilir.
+    private int Sira(int i)
+    {
+        var sira = Yer(Birimler[i]) != null ? 1 : 0;
+        for (var j = 0; j < i; j++)
+            if (YerX(Birimler[j]) == YerX(Birimler[i]) && YerY(Birimler[j]) == YerY(Birimler[i])) sira++;
+        return sira;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool ilk)
+    {
+        if (ilk)
+        {
+            _ben = DotNetObjectReference.Create(this);
+            _modul = await Js.InvokeAsync<IJSObjectReference>("import", "./harita.js");
+            _harita = await _modul.InvokeAsync<IJSObjectReference>("kur", _svg, _ben);
+        }
+        if (_harita != null && _odak != SeciliNo)
+        {
+            _odak = SeciliNo;
+            if (SeciliOlay is { Enlem: { } e, Boylam: { } b }) await _harita.InvokeVoidAsync("goster", HaritaOlcu.X(b), HaritaOlcu.Y(e));
+        }
+    }
+
+    private async Task Cagir(string ad, params object[] deger) { if (_harita != null) await _harita.InvokeVoidAsync(ad, deger); }
+
+    [JSInvokable]
+    public Task Tiklandi(double x, double y) =>
+        KonumSeciliyor ? KonumSecildi.InvokeAsync((Math.Round(HaritaOlcu.Enlem(y), 6), Math.Round(HaritaOlcu.Boylam(x), 6))) : Task.CompletedTask;
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            if (_harita != null) { await _harita.InvokeVoidAsync("birak"); await _harita.DisposeAsync(); }
+            if (_modul != null) await _modul.DisposeAsync();
+        }
+        catch (JSDisconnectedException) { }   // sekme kapanmışsa bırakılacak bir şey kalmamıştır
+        _ben?.Dispose();
+    }
+}

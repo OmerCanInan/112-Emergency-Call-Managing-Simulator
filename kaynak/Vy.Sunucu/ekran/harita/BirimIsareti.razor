@@ -1,0 +1,14 @@
+@namespace Vy.Sunucu.Ekran.Harita_
+<g transform="translate(@Bicim.Svg(X) @Bicim.Svg(Y))">
+    <title>@Birim.Ad, @Birim.Istasyon, @Bicim.Durum(Birim.Durum)</title>
+    <g class="isaret birim @Birim.Tur.ToString().ToLowerInvariant() @(Birim.Durum == BirimDurumu.Bosta ? "" : "dolu") @(Vurgulu ? "vurgulu" : "")">
+        <rect x="@(Sira * 19 - 8)" y="-8" width="16" height="16" rx="3" /><text x="@(Sira * 19)" y="4">@Bicim.Harf(Birim.Tur)</text>
+    </g>
+</g>
+@code {
+    [Parameter, EditorRequired] public BirimGorunumu Birim { get; set; } = null!;
+    [Parameter] public double X { get; set; }
+    [Parameter] public double Y { get; set; }
+    [Parameter] public int Sira { get; set; }
+    [Parameter] public bool Vurgulu { get; set; }
+}

@@ -1,0 +1,13 @@
+@namespace Vy.Sunucu.Ekran.Harita_
+<g transform="translate(@Bicim.Svg(HaritaOlcu.X(Olay.Boylam!.Value)) @Bicim.Svg(HaritaOlcu.Y(Olay.Enlem!.Value)))" class="tikla" @onclick="() => Sec.InvokeAsync(Olay.No)">
+    <title>@Bicim.TurAdi(Olay), öncelik @Bicim.Sayi(Olay.Oncelik)</title>
+    <g class="isaret olay @Bicim.Duzey(Olay.Puan).Sinif @(Secili ? "secili" : "") @(Olay.KonumBelirsiz ? "belirsiz" : "")">
+        @if (Secili) { <circle class="halka" r="21" /> }
+        <circle r="@(Secili ? 15 : 12)" /><text y="4.5">@Bicim.Sayi(Olay.Oncelik)</text>
+    </g>
+</g>
+@code {
+    [Parameter, EditorRequired] public OlayOzeti Olay { get; set; } = null!;
+    [Parameter] public bool Secili { get; set; }
+    [Parameter] public EventCallback<int> Sec { get; set; }
+}
