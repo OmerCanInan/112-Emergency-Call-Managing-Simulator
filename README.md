@@ -1,55 +1,44 @@
-# 112 Acil Çağrı — Veri Yapıları projesi
+# 112 Acil Çağrı: Veri Yapıları projesi
 
-Yazılı gelen acil çağrıları alır, puanlar, sıraya koyar, aynı olayın çağrılarını birleştirir
-ve en uygun birimleri önerir. Karar destek sistemidir: son kararı personel verir.
-Bütün veriler kurgusaldır; gerçek 112 sistemi değildir.
+Yazılı gelen acil çağrıları önem sırasına koyan, aynı olayın çağrılarını birleştiren ve en yakın uygun birimleri öneren karar destek sistemi. Son kararı yönlendirici verir. Bütün çağrılar kurgusaldır; bu proje gerçek 112 sistemi değildir.
 
-## Yapı
+## Şu anki durum
 
-| Parça | Dil | Ne yapar | Adres |
-|---|---|---|---|
-| `Vy/` | C# (ASP.NET Core) | Ana sistem: arayan sayfası, konum, çağrı kaydı; ileride veri yapıları ve ekranlar | `http://127.0.0.1:8200` |
-| BOM servisi | Python (ayrı depo) | Olay türü + anlam puanı | `http://127.0.0.1:8100` |
+| Parça | Durum |
+|---|---|
+| Yönlendirici ekranı (5 parça, 9 düğme) | Yazıldı, örnek veriyle çalışıyor |
+| Veri yapıları, servisler, BOM bağlantısı | Yazılmadı |
 
-```
-Vy.slnx            C# çözümü
-Vy/                C# ana sistem (Program.cs, Ayarlar.cs, Motor/, Servis/, VeriYapilari/, wwwroot/)
-Vy.Testler/        C# testleri
-ayarlar/vy.json    ortak ayarlar (sayılar kodda değil burada)
-veri/              kurgusal test çağrıları, riskli ifadeler
-Directory.Build.props  derleme çıktıları → calisma/derleme/ (git'e girmez)
-```
-
-## Gerekenler
-
-- .NET SDK 10
+Örnek veri `OrnekVeri/OrnekYonlendirme.cs` içindedir ve geçicidir. Olay türleri, birleştirmeler ve asılsızlık işaretleri hazır dosyadan okunur. İlk 100 çağrının çoğunda rota gerçek yollardan önceden hesaplanmıştır; ötekilerde düz çizgiyle tahmin edilir ve haritada noktalı görünür. Program kapanınca hiçbir şey saklanmaz.
 
 ## Çalıştırma
 
-```
-dotnet run --project Vy                 # http://127.0.0.1:8200
-```
-
-### Telefondan (HTTPS)
-
-Tarayıcılar konumu yalnızca HTTPS ile verir:
+Gereken: [.NET SDK 10](https://dotnet.microsoft.com/download/dotnet/10.0). İlk derlemede internet gerekir, sonra gerekmez.
 
 ```
-winget install FiloSottile.mkcert
-mkcert -install
-mkdir calisma\sertifika
-mkcert -cert-file calisma\sertifika\sertifika.pem -key-file calisma\sertifika\anahtar.pem <bilgisayarın IP'si> localhost 127.0.0.1
-dotnet run --project Vy -- --ag         # https://<bilgisayarın IP'si>:8200
+dotnet run --project kaynak/Vy.Sunucu
 ```
 
-Telefonun mkcert kök sertifikasına (`mkcert -CAROOT` klasöründeki `rootCA.pem`) güvenmesi gerekir.
+Tarayıcıda `http://127.0.0.1:8200` adresini aç. Visual Studio'da `Vy.slnx` dosyasını açıp F5'e basmak da yeterlidir. Kapatmak için Ctrl+C.
 
-## Testler
+## Klasörler
 
 ```
-dotnet run --project Vy.Testler                       # konum, servis, veri yapıları
+Vy.slnx
+veri/                    kurgusal çağrılar, riskli ifadeler, cevap anahtarı
+kaynak/Vy.Sunucu/
+  Program.cs             başlangıç; ekranın hangi arka uçla çalışacağı burada tek satırdır
+  Modeller/              ekranın okuduğu kayıtlar, olay türleri, harita ölçüsü
+  Arayuz/                IYonlendirme: ekranın arka uçtan istediği her şey
+  OrnekVeri/             geçici arka uç ve hazır dosyaları
+  ekran/                 Blazor bileşenleri
+    AnaEkran.razor       beş parçayı birleştirir
+    cagri-girisi/  olay-listesi/  harita/  arayan-listesi/  olay-karti/  ortak/
+  wwwroot/               stil.css, harita.js, yazı tipleri, yol çizimleri
 ```
 
-## Veri lisansı
+Ekran C# ile (Blazor Server) yazılmıştır. JavaScript yalnızca haritayı kaydırmak ve yakınlaştırmak için kullanılır (`harita.js`).
 
-Harita verisi © OpenStreetMap katkıcıları (ODbL).
+## Lisanslar
+
+Harita verisi © OpenStreetMap katkıcıları (ODbL). Inter ve Outfit yazı tipleri SIL Open Font License 1.1 ile dağıtılır.
