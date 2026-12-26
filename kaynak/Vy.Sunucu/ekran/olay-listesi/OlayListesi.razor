@@ -1,0 +1,30 @@
+@namespace Vy.Sunucu.Ekran.OlayListesi_
+<section class="panel liste" aria-label="Olay listesi">
+    <div class="sekmeler" role="tablist">
+        <button type="button" role="tab" aria-selected="@(!_atanan ? "true" : "false")" @onclick="() => _atanan = false">Bekleyen <b>@Durum.Bekleyen.ToString("N0", Bicim.Tr)</b></button>
+        <button type="button" role="tab" aria-selected="@(_atanan ? "true" : "false")" @onclick="() => _atanan = true">Birimi yolda <b>@Durum.Atanan.ToString("N0", Bicim.Tr)</b></button>
+    </div>
+    @{ var olaylar = _atanan ? Atananlar : Bekleyenler; }
+    @if (olaylar.Length == 0)
+    {
+        <p class="bos">@(_atanan ? "Birimi atanmış açık olay yok." : Durum.Atanan > 0 ? "Bekleyen olay kalmadı." : "Henüz çağrı yok. Yukarıdan veri setini yükle ya da elle çağrı ekle.")</p>
+    }
+    <ol>
+        @foreach (var o in olaylar)
+        {
+            <li @key="o.No"><OlaySatiri Olay="o" Secili="@(o.No == SeciliNo)" Sec="Sec" /></li>
+        }
+    </ol>
+    @if (!_atanan && Durum.Bekleyen > olaylar.Length)
+    {
+        <p class="dip">En öncelikli @olaylar.Length olay gösteriliyor. @((Durum.Bekleyen - olaylar.Length).ToString("N0", Bicim.Tr)) olay daha sırada.</p>
+    }
+</section>
+@code {
+    private bool _atanan;
+    [Parameter, EditorRequired] public GenelDurum Durum { get; set; } = null!;
+    [Parameter, EditorRequired] public OlayOzeti[] Bekleyenler { get; set; } = [];
+    [Parameter, EditorRequired] public OlayOzeti[] Atananlar { get; set; } = [];
+    [Parameter] public int? SeciliNo { get; set; }
+    [Parameter] public EventCallback<int> Sec { get; set; }
+}

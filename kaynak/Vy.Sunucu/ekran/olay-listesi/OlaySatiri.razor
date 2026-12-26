@@ -1,0 +1,22 @@
+@namespace Vy.Sunucu.Ekran.OlayListesi_
+<button type="button" class="satir" aria-pressed="@(Secili ? "true" : "false")" @onclick="() => Sec.InvokeAsync(Olay.No)">
+    <OncelikEtiketi Olay="Olay" />
+    <span class="govde">
+        <span class="ust"><b>@Bicim.TurAdi(Olay)</b>@if (Olay.CagriSayisi > 1) { <span class="adet">@Olay.CagriSayisi çağrı</span> }</span>
+        <span class="metin">@(Olay.Metin == "" ? "Çağrıda metin yok." : Olay.Metin)</span>
+        <span class="alt">
+            <span>@Bicim.Bekleme(Olay.BeklemeDk)</span>
+            @if (Olay.Enlem == null) { <span class="eksik">konum yok</span> }
+            else if (Olay.KonumBelirsiz) { <span class="eksik">konum belirsiz</span> }
+            @if (Olay.Durum == OlayDurumu.BirimBekliyor) { <span class="eksik">birim bekliyor</span> }
+            else if (KismenAtandi) { <span class="eksik">eksik: @string.Join(", ", Olay.Eksik.Select(OlayTurleri.Ad)).ToLower(Bicim.Tr)</span> }
+        </span>
+    </span>
+</button>
+@code {
+    [Parameter, EditorRequired] public OlayOzeti Olay { get; set; } = null!;
+    [Parameter] public bool Secili { get; set; }
+    [Parameter] public EventCallback<int> Sec { get; set; }
+
+    private bool KismenAtandi => OlayTurleri.Bul(Olay.Tur) is { } t && Olay.Eksik.Length > 0 && Olay.Eksik.Length < t.Gereken.Length;
+}
