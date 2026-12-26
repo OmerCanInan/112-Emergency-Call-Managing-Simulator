@@ -1,0 +1,10 @@
+@namespace Vy.Sunucu.Ekran.Ortak
+<div class="uyari @(Hata ? "hata" : "")" role="@(Hata ? "alert" : "status")">
+    <span>@Yazi</span>
+    @if (Kapat.HasDelegate) { <button type="button" class="sade" @onclick="Kapat">Tamam</button> }
+</div>
+@code {
+    [Parameter, EditorRequired] public string Yazi { get; set; } = "";
+    [Parameter] public bool Hata { get; set; }
+    [Parameter] public EventCallback Kapat { get; set; }
+}

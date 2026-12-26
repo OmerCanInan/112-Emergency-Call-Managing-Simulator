@@ -1,0 +1,4 @@
+@namespace Vy.Sunucu.Ekran.Ortak
+@{ var (ad, sinif) = Bicim.Duzey(Olay.Puan); }
+<span class="oncelik @sinif"><b>@Bicim.Sayi(Olay.Oncelik)</b><span>@ad</span></span>
+@code { [Parameter, EditorRequired] public OlayOzeti Olay { get; set; } = null!; }
