@@ -1,0 +1,13 @@
+@namespace Vy.Sunucu.Ekran.CagriGirisi_
+<div class="yukle" role="group" aria-label="Veri setinden çağrı yükle">
+    <span>Çağrı yükle</span>
+    @foreach (var adet in Adetler)
+    {
+        <button type="button" disabled="@(Kalan == 0)" @onclick="() => Yukle.InvokeAsync(adet)">@adet.ToString("N0", Bicim.Tr)</button>
+    }
+</div>
+@code {
+    private static readonly int[] Adetler = [100, 1000, 10000];
+    [Parameter, EditorRequired] public int Kalan { get; set; }
+    [Parameter] public EventCallback<int> Yukle { get; set; }
+}

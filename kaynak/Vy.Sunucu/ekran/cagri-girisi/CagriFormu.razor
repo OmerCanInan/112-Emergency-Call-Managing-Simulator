@@ -1,0 +1,29 @@
+@namespace Vy.Sunucu.Ekran.CagriGirisi_
+<form class="form" @onsubmit="Gonder" @onsubmit:preventDefault>
+    <header><h2>Elle çağrı ekle</h2><button type="button" class="sade" @onclick="Vazgec">Vazgeç</button></header>
+    @if (Hata != null) { <Uyari Yazi="@Hata" Hata="true" /> }
+    <label for="f-metin">Çağrı metni</label>
+    <textarea id="f-metin" rows="5" @bind="Cagri.Metin" @bind:event="oninput" @ref="_metin" placeholder="Arayanın söyledikleri"></textarea>
+    <label for="f-telefon">Telefon <small>boş bırakılabilir</small></label>
+    <input id="f-telefon" type="tel" @bind="Cagri.Telefon" placeholder="0000 123 45 67" />
+    <fieldset>
+        <legend>Konum <small>boş bırakılabilir</small></legend>
+        <button type="button" class="@(KonumSeciliyor ? "ana" : "")" aria-pressed="@KonumSeciliyor" @onclick="KonumSec">@(KonumSeciliyor ? "Haritada bir noktaya tıkla" : "Haritadan seç")</button>
+        <div class="ikili">
+            <label>Enlem<input type="number" step="any" inputmode="decimal" @bind="Cagri.Enlem" /></label>
+            <label>Boylam<input type="number" step="any" inputmode="decimal" @bind="Cagri.Boylam" /></label>
+        </div>
+    </fieldset>
+    <button type="submit" class="ana">Çağrıyı ekle</button>
+</form>
+@code {
+    private ElementReference _metin;
+    [Parameter, EditorRequired] public YeniCagri Cagri { get; set; } = null!;
+    [Parameter] public string? Hata { get; set; }
+    [Parameter] public bool KonumSeciliyor { get; set; }
+    [Parameter] public EventCallback KonumSec { get; set; }
+    [Parameter] public EventCallback Gonder { get; set; }
+    [Parameter] public EventCallback Vazgec { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool ilk) { if (ilk) await _metin.FocusAsync(); }
+}
