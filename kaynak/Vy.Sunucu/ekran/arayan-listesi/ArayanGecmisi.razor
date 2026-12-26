@@ -1,0 +1,6 @@
+@namespace Vy.Sunucu.Ekran.ArayanListesi_
+<details class="gecmis">
+    <summary>Bu numara daha önce @Gecmis.Length kez aradı</summary>
+    <ul>@foreach (var g in Gecmis) { <li><time>@Bicim.Saat(g.Zaman)</time> olay @g.OlayNo: @(g.Metin == "" ? "metin silindi ya da yok" : g.Metin)</li> }</ul>
+</details>
+@code { [Parameter, EditorRequired] public OncekiCagri[] Gecmis { get; set; } = []; }

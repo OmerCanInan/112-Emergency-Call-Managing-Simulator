@@ -1,0 +1,6 @@
+@namespace Vy.Sunucu.Ekran.ArayanListesi_
+<button type="button" class="kucuk" title="Birlikte gelen çağrıları olay @OlayNo olarak ayırır" @onclick="Ayir">Ayır</button>
+@code {
+    [Parameter, EditorRequired] public int OlayNo { get; set; }
+    [Parameter] public EventCallback Ayir { get; set; }
+}

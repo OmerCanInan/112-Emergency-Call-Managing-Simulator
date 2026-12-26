@@ -1,0 +1,11 @@
+@namespace Vy.Sunucu.Ekran.ArayanListesi_
+<article class="arayan">
+    <p class="kim"><time>@Bicim.Saat(Cagri.Zaman)</time><span>@(Cagri.Telefon == "" ? "numara yok" : Cagri.Telefon)</span>
+        @if (Cagri.OncekiOlay is { } n) { <AyirDugmesi OlayNo="n" Ayir="() => Ayir.InvokeAsync(Cagri.No)" /> }</p>
+    <p>@(Cagri.Metin == "" ? "Çağrıda metin yok." : Cagri.Metin)</p>
+    @if (Cagri.Gecmis.Length > 0) { <ArayanGecmisi Gecmis="Cagri.Gecmis" /> }
+</article>
+@code {
+    [Parameter, EditorRequired] public CagriGorunumu Cagri { get; set; } = null!;
+    [Parameter] public EventCallback<int> Ayir { get; set; }
+}

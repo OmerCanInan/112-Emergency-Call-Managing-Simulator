@@ -1,0 +1,15 @@
+@namespace Vy.Sunucu.Ekran.ArayanListesi_
+<section class="panel arayanlar" aria-label="Arayanlar">
+    <h2>Arayanlar @if (Kart != null) { <span class="adet">@Kart.Cagrilar.Length</span> }</h2>
+    @if (Kart == null) { <p class="bos">Bir olay seçince onu arayanlar burada görünür.</p> }
+    else
+    {
+        <ul>
+            @foreach (var c in Kart.Cagrilar) { <li @key="c.No"><ArayanSatiri Cagri="c" Ayir="Ayir" /></li> }
+        </ul>
+    }
+</section>
+@code {
+    [Parameter] public OlayKartiBilgisi? Kart { get; set; }
+    [Parameter] public EventCallback<int> Ayir { get; set; }
+}
