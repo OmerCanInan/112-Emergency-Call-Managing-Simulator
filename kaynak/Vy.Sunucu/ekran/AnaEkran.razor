@@ -1,0 +1,157 @@
+@page "/"
+@namespace Vy.Sunucu.Ekran
+@implements IDisposable
+@inject IYonlendirme Yonlendirme
+<div class="ekran">
+    <header class="ust">
+        <h1>112 yönlendirici ekranı</h1>
+        <p class="saat" title="Sistem saati, son yüklenen çağrının zamanından başlar">@Bicim.Saat(_durum.Saat)</p>
+        <p class="bom @(_durum.BomAcik ? "" : "kapali")">@BomYazisi</p>
+        <VeriYukle Kalan="_durum.KalanCagri" Yukle="Yukle" />
+        <button type="button" class="ana" aria-expanded="@(_form != null ? "true" : "false")" @onclick="FormAcKapat">Elle çağrı ekle</button>
+    </header>
+    @if (_durum.OrnekVeri) { <p class="ornek">Örnek veri: arka uç henüz bağlı değil. Türler, birleştirmeler ve asılsızlık işaretleri hazır dosyadan gelir.</p> }
+    @if (_mesaj != null) { <div class="mesaj"><Uyari Yazi="@_mesaj" Hata="_mesajHata" Kapat="() => _mesaj = null" /></div> }
+    <main>
+        <OlayListesi Durum="_durum" Bekleyenler="_bekleyen" Atananlar="_atanan" SeciliNo="_kart?.Olay.No" Sec="Sec" />
+        <div class="orta">
+            <Harita Olaylar="_haritada" Birimler="_birimler" SeciliOlay="_kart?.Olay" Rota="_rota" RotaBirimi="_rotaBirimi"
+                    KonumSeciliyor="_konumSeciliyor" YeniKonum="YeniKonum" Sec="Sec" KonumSecildi="KonumSecildi" />
+            <ArayanListesi Kart="_kart" Ayir="Ayir" />
+        </div>
+        @if (_form != null)
+        {
+            <section class="panel kart" aria-label="Elle çağrı ekle">
+                <CagriFormu Cagri="_form" Hata="@_formHata" KonumSeciliyor="_konumSeciliyor" KonumSec="() => _konumSeciliyor = !_konumSeciliyor" Gonder="Ekle" Vazgec="FormAcKapat" />
+            </section>
+        }
+        else
+        {
+            <OlayKarti Kart="_kart" RotaBirimi="_rotaBirimi" RotaGoster="RotaGoster" Ata="Ata" GeriAl="GeriAl" OlayYerinde="OlayYerinde" Birlestir="Birlestir" Kapat="Kapat" />
+        }
+    </main>
+</div>
+@code {
+    private GenelDurum _durum = null!;
+    private OlayOzeti[] _bekleyen = [], _atanan = [], _haritada = [];
+    private BirimGorunumu[] _birimler = [];
+    private OlayKartiBilgisi? _kart;
+    private RotaCizimi? _rota;
+    private int? _seciliNo, _rotaBirimi;
+    private YeniCagri? _form;
+    private string? _formHata, _mesaj;
+    private bool _mesajHata, _konumSeciliyor;
+
+    private string BomYazisi => !_durum.BomAcik ? "BOM kapalı, kelime puanı kullanılıyor"
+        : _durum.TurBekleyen > 0 ? $"BOM açık, {_durum.TurBekleyen.ToString("N0", Bicim.Tr)} çağrı tür bekliyor" : "BOM açık";
+
+    private (double, double)? YeniKonum => _form is { Enlem: { } e, Boylam: { } b } ? (e, b) : null;
+
+    protected override void OnInitialized()
+    {
+        Yenile();
+        Yonlendirme.Degisti += Degisti;
+    }
+
+    public void Dispose() => Yonlendirme.Degisti -= Degisti;
+
+    // Olay başka bir iş parçacığından gelir; ekran kendi sırasında yenilenir.
+    private void Degisti() => _ = InvokeAsync(() => { Yenile(); StateHasChanged(); });
+
+    private void Yenile()
+    {
+        _durum = Yonlendirme.Durum();
+        _bekleyen = Yonlendirme.Bekleyenler();
+        _atanan = Yonlendirme.Atananlar();
+        _birimler = Yonlendirme.Birimler();
+        _haritada = [.. _atanan.Reverse(), .. _bekleyen.Reverse()];   // en öncelikli olay en son, yani en üste çizilir
+        _kart = _seciliNo is { } n ? Yonlendirme.Getir(n) : null;
+        if (_kart == null) _seciliNo = null;
+        _rotaBirimi = RotaBirimiSec();
+        _rota = _kart != null && _rotaBirimi is { } b ? Yonlendirme.Rota(_kart.Olay.No, b) : null;
+    }
+
+    // Seçilen birim hâlâ karttaysa o kalır; değilse önce atanan, sonra ilk öneri gösterilir.
+    private int? RotaBirimiSec()
+    {
+        if (_kart == null) return null;
+        int? ilk = null;
+        foreach (var b in _kart.Atananlar) { if (b.No == _rotaBirimi) return b.No; ilk ??= b.No; }
+        foreach (var g in _kart.Oneriler)
+            foreach (var o in g.Birimler) { if (o.Birim.No == _rotaBirimi) return o.Birim.No; ilk ??= o.Birim.No; }
+        return ilk;
+    }
+
+    private void Goster(string yazi, bool hata = false) => (_mesaj, _mesajHata) = (yazi, hata);
+
+    private void Sec(int no)
+    {
+        (_seciliNo, _rotaBirimi, _mesaj) = (no, null, null);
+        if (_form != null) FormAcKapat();
+        Yenile();
+    }
+
+    private void RotaGoster(int birimNo) { _rotaBirimi = birimNo; Yenile(); }
+
+    private void Yukle(int adet)
+    {
+        var s = Yonlendirme.Yukle(adet);
+        Goster($"{s.Okunan.ToString("N0", Bicim.Tr)} çağrı okundu: {s.Alinan.ToString("N0", Bicim.Tr)} alındı, {s.Alinmayan.ToString("N0", Bicim.Tr)} alınmadı"
+             + (s.Alinmayan > 0 ? " (hizmet alanının dışında)." : "."));
+        Yenile();
+    }
+
+    private void FormAcKapat()
+    {
+        _form = _form == null ? new YeniCagri() : null;
+        (_formHata, _konumSeciliyor) = (null, false);
+    }
+
+    private void KonumSecildi((double Enlem, double Boylam) k)
+    {
+        if (_form == null) return;
+        (_form.Enlem, _form.Boylam, _konumSeciliyor) = (k.Enlem, k.Boylam, false);
+    }
+
+    private void Ekle()
+    {
+        var (hata, no) = Yonlendirme.Ekle(_form!);
+        _formHata = hata;
+        if (hata != null) return;
+        Sec(no);
+        Goster("Çağrı eklendi.");
+    }
+
+    private void Ata(int birimNo)
+    {
+        if (Yonlendirme.Ata(_kart!.Olay.No, birimNo) is { } hata) Goster(hata, true);
+        else _rotaBirimi = birimNo;
+        Yenile();
+    }
+
+    private void GeriAl(int birimNo) { Yonlendirme.GeriAl(_kart!.Olay.No, birimNo); Yenile(); }
+    private void OlayYerinde(int birimNo) { Yonlendirme.OlayYerinde(birimNo); Yenile(); }
+
+    private void Ayir(int cagriNo)
+    {
+        Yonlendirme.Ayir(cagriNo);
+        Goster("Çağrı ayrıldı ve önceki olayına döndü.");
+        Yenile();
+    }
+
+    private void Birlestir(int digerNo)
+    {
+        var ikisi = (_kart!.Olay.No, digerNo);
+        _seciliNo = Yonlendirme.Birlestir(ikisi.No, digerNo);
+        Goster($"Olay {(_seciliNo == digerNo ? ikisi.No : digerNo)}, olay {_seciliNo} ile birleşti.");
+        Yenile();
+    }
+
+    private void Kapat(int no)
+    {
+        Yonlendirme.Kapat(no);
+        _seciliNo = null;
+        Goster($"Olay {no} kapandı. Çağrı metni silindi, birimleri boşa çıktı.");
+        Yenile();
+    }
+}

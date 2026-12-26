@@ -1,0 +1,18 @@
+@namespace Vy.Sunucu.Ekran
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>112 yönlendirici ekranı</title>
+    <base href="/" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="@Assets["stil.css"]" />
+</head>
+<body>
+    <AnaEkran @rendermode="new InteractiveServerRenderMode(prerender: false)" />
+    <div id="components-reconnect-modal" role="alert"><p>Sunucuyla bağlantı koptu, yeniden bağlanılıyor. Sürerse sayfayı yenile.</p></div>
+    <noscript>Bu ekran için tarayıcıda JavaScript açık olmalıdır.</noscript>
+    <script src="_framework/blazor.web.js"></script>
+</body>
+</html>
