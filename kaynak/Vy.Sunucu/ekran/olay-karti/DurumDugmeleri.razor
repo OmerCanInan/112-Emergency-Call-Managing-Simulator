@@ -1,0 +1,13 @@
+@namespace Vy.Sunucu.Ekran.OlayKarti_
+<div class="birim-satiri atanan">
+    <button type="button" class="birim-sec" aria-pressed="@(Secili ? "true" : "false")" @onclick="() => RotaGoster.InvokeAsync(Birim.No)"><b>@Birim.Ad</b><span class="sure">@Bicim.Durum(Birim.Durum)</span><small>@Birim.Istasyon</small></button>
+    <button type="button" disabled="@(Birim.Durum == BirimDurumu.OlayYerinde)" @onclick="() => OlayYerinde.InvokeAsync(Birim.No)">Olay yerinde</button>
+    <button type="button" @onclick="() => GeriAl.InvokeAsync(Birim.No)">Geri al</button>
+</div>
+@code {
+    [Parameter, EditorRequired] public BirimGorunumu Birim { get; set; } = null!;
+    [Parameter] public bool Secili { get; set; }
+    [Parameter] public EventCallback<int> RotaGoster { get; set; }
+    [Parameter] public EventCallback<int> OlayYerinde { get; set; }
+    [Parameter] public EventCallback<int> GeriAl { get; set; }
+}

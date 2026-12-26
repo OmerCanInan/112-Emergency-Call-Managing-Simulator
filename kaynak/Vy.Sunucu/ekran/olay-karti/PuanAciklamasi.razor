@@ -1,0 +1,18 @@
+@namespace Vy.Sunucu.Ekran.OlayKarti_
+<h3>Neden bu sırada?</h3>
+<table class="puan">
+    <tbody>
+        @if (Puan.MetinYok) { <tr><th scope="row">Metin yok</th><td>sabit puan</td><td>50</td></tr> }
+        else
+        {
+            <tr><th scope="row">Kelime puanı</th><td>@(Puan.Ifade is { } i ? $"“{i}”" : "riskli ifade yok")</td><td>@Puan.KelimePuani</td></tr>
+            <tr><th scope="row">Anlam puanı</th><td>@(Puan.AnlamPuani == null ? "tür bekleniyor" : Tur)</td><td>@(Puan.AnlamPuani?.ToString() ?? "")</td></tr>
+        }
+        <tr><th scope="row">Bekleme</th><td>@Puan.BeklemeDk dakika</td><td>+@Puan.BeklemePayi.ToString("0.##", Bicim.Tr)</td></tr>
+    </tbody>
+    <tfoot><tr><th scope="row">Öncelik</th><td>@(Puan.MetinYok ? "" : "büyük puan + bekleme")</td><td>@Puan.Oncelik.ToString("0.##", Bicim.Tr)</td></tr></tfoot>
+</table>
+@code {
+    [Parameter, EditorRequired] public PuanDokumu Puan { get; set; } = null!;
+    [Parameter] public string? Tur { get; set; }
+}

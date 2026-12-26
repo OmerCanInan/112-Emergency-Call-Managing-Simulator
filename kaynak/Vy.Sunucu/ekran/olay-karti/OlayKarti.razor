@@ -1,0 +1,48 @@
+@namespace Vy.Sunucu.Ekran.OlayKarti_
+<section class="panel kart" aria-label="Olay kartı">
+    @if (Kart == null) { <p class="bos">Listeden ya da haritadan bir olay seç.</p> }
+    else
+    {
+        var o = Kart.Olay;
+        <header>
+            <OncelikEtiketi Olay="o" />
+            <div><h2>@Bicim.TurAdi(o)</h2><p>Olay @o.No · @DurumYazisi(o)</p></div>
+        </header>
+        @if (Kart.IstenenNo != o.No) { <Uyari Yazi="@($"Olay {Kart.IstenenNo} bu olaya katıldı.")" /> }
+        @if (o.Enlem == null) { <Uyari Yazi="Konum yok. Süre hesaplanamıyor, adresi metinden oku." /> }
+        else if (o.KonumBelirsiz) { <Uyari Yazi="Konum belirsiz. Süreler yanlış olabilir." /> }
+        @if (Kart.AsilsizOlabilir) { <Uyari Yazi="Asılsız olabilir. Bu işaret sırayı değiştirmez." /> }
+
+        @if (Kart.Atananlar.Length > 0)
+        {
+            <h3>Atanan birimler</h3>
+            @foreach (var b in Kart.Atananlar)
+            {
+                <DurumDugmeleri @key="b.No" Birim="b" Secili="@(b.No == RotaBirimi)" RotaGoster="RotaGoster" OlayYerinde="OlayYerinde" GeriAl="GeriAl" />
+            }
+        }
+        <BirimOnerileri Kart="Kart" RotaBirimi="RotaBirimi" RotaGoster="RotaGoster" Ata="Ata" />
+        <PuanAciklamasi Puan="Kart.Puan" Tur="@OlayTurleri.Bul(o.Tur)?.Ad" />
+        <div class="son">
+            <BirlestirmeSecimi @key="o.No" OlayNo="o.No" Birlestir="Birlestir" />
+            <button type="button" @onclick="() => Kapat.InvokeAsync(o.No)">Olayı kapat</button>
+        </div>
+    }
+</section>
+@code {
+    [Parameter] public OlayKartiBilgisi? Kart { get; set; }
+    [Parameter] public int? RotaBirimi { get; set; }
+    [Parameter] public EventCallback<int> RotaGoster { get; set; }
+    [Parameter] public EventCallback<int> Ata { get; set; }
+    [Parameter] public EventCallback<int> GeriAl { get; set; }
+    [Parameter] public EventCallback<int> OlayYerinde { get; set; }
+    [Parameter] public EventCallback<int> Birlestir { get; set; }
+    [Parameter] public EventCallback<int> Kapat { get; set; }
+
+    private static string DurumYazisi(OlayOzeti o) => o.Durum switch
+    {
+        OlayDurumu.Yolda => "birimleri atandı",
+        OlayDurumu.BirimBekliyor => $"birim bekliyor, {Bicim.Bekleme(o.BeklemeDk)}",
+        _ => Bicim.Bekleme(o.BeklemeDk),
+    };
+}
