@@ -1,15 +1,15 @@
 namespace Vy.Sunucu.Modeller;
 
-// Bu dosyadaki kayıtlar ekranın okuduğu görünümlerdir; asıl kayıtlar (Cagri, Olay, Birim) arka uçta tutulur.
+// Bu dosyadaki kayıtlar ekranın okuduğu görünümlerdir; asıl kayıtlar Kayitlar.cs dosyasındadır ve ekrana verilmez.
 
 public enum OlayDurumu { Bekliyor, BirimBekliyor, Yolda, Kapandi, Birlesti }
 public enum BirimDurumu { Bosta, Yolda, OlayYerinde }
 
-/// <summary>Üst şerit: sistem saati, kuyruk ve BOM bağlantısı.</summary>
-public sealed record GenelDurum(DateTimeOffset Saat, int Bekleyen, int Atanan, int TurBekleyen, int KalanCagri, bool BomAcik, bool OrnekVeri);
+/// <summary>Üst şerit: sistem saati, kuyruk ve BOM bağlantısı. Uyari, yedek yazılamazsa doludur.</summary>
+public sealed record GenelDurum(DateTimeOffset Saat, int Bekleyen, int Atanan, int TurBekleyen, int KalanCagri, bool BomAcik, string? Uyari);
 
-/// <summary>Yüklemenin sonucu. Alinan + Alinmayan her zaman Okunan'a eşittir.</summary>
-public sealed record YuklemeSonucu(int Okunan, int Alinan, int Alinmayan);
+/// <summary>Yüklemenin sonucu. Alinan + AlanDisi + CokUzun her zaman Okunan'a eşittir.</summary>
+public sealed record YuklemeSonucu(int Okunan, int Alinan, int AlanDisi, int CokUzun);
 
 /// <summary>Olay listesindeki tek satır. Oncelik = Puan + bekleme payı; renk ve düzey sözü Puan'a göre yazılır.</summary>
 public sealed record OlayOzeti(
@@ -26,7 +26,7 @@ public sealed record CagriGorunumu(int No, DateTimeOffset Zaman, string Telefon,
 
 public sealed record BirimGorunumu(int No, string Ad, BirimTuru Tur, string Istasyon, double Enlem, double Boylam, BirimDurumu Durum, int? OlayNo);
 
-/// <summary>Önerilen birim. SureSn boşsa süre hesaplanamamıştır.</summary>
+/// <summary>Listedeki birim ve olaya yol süresi. SureSn boşsa olayın konumu yoktur ya da yol bulunamamıştır.</summary>
 public sealed record Oneri(BirimGorunumu Birim, int? SureSn);
 
 public sealed record OneriGrubu(BirimTuru Tur, Oneri[] Birimler);
@@ -36,8 +36,8 @@ public sealed record OlayKartiBilgisi(
     int IstenenNo, OlayOzeti Olay, PuanDokumu Puan, bool AsilsizOlabilir,
     CagriGorunumu[] Cagrilar, BirimGorunumu[] Atananlar, OneriGrubu[] Oneriler);
 
-/// <summary>Haritada çizilecek yol. Tahmini ise gerçek yol değil, iki nokta arasındaki düz çizgidir.</summary>
-public sealed record RotaCizimi(string SvgYolu, int SureSn, bool Tahmini);
+/// <summary>Haritada çizilecek yol. Birimin kavşağından olayın kavşağına en kısa süreli yoldur.</summary>
+public sealed record RotaCizimi(string SvgYolu, int SureSn);
 
 /// <summary>Elle çağrı formu.</summary>
 public sealed class YeniCagri
