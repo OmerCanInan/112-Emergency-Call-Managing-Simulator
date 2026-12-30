@@ -1,0 +1,33 @@
+{
+ "surum": 1,
+ "beklemeHizi": 0.05,
+ "bosMetinPuani": 50,
+ "birlestirmeMetre": 100,
+ "birlestirmeDakika": 15,
+ "belirsizMetre": 500,
+ "ekrandakiOlay": 20,
+ "rotaOnbellegi": 1000,
+ "enUzunMetin": 2000,
+ "bomAdresi": "http://127.0.0.1:8100",
+ "bomZamanSiniriSn": 2,
+ "turler": [
+  { "kod": "kalp_krizi", "ad": "Kalp krizi", "birimler": ["ambulans"] },
+  { "kod": "nefes_darligi", "ad": "Nefes darlığı", "birimler": ["ambulans"] },
+  { "kod": "bilinc_kaybi", "ad": "Bilinç kaybı", "birimler": ["ambulans"] },
+  { "kod": "dusme_yaralanma", "ad": "Düşme, yaralanma", "birimler": ["ambulans"] },
+  { "kod": "hipotermi", "ad": "Donma, hipotermi", "birimler": ["ambulans"] },
+  { "kod": "dogum", "ad": "Doğum", "birimler": ["ambulans"] },
+  { "kod": "ilac_zehirlenmesi", "ad": "İlaç zehirlenmesi", "birimler": ["ambulans"] },
+  { "kod": "hirsizlik", "ad": "Hırsızlık", "birimler": ["polis"] },
+  { "kod": "kavga", "ad": "Kavga", "birimler": ["polis"] },
+  { "kod": "gurultu", "ad": "Gürültü", "birimler": ["polis"] },
+  { "kod": "kayip_kisi", "ad": "Kayıp kişi", "birimler": ["polis"] },
+  { "kod": "trafik_kazasi", "ad": "Trafik kazası", "birimler": ["ambulans", "polis"] },
+  { "kod": "silahli_saldiri", "ad": "Silahlı saldırı", "birimler": ["ambulans", "polis"] },
+  { "kod": "yangin", "ad": "Yangın", "birimler": ["ambulans", "itfaiye"] },
+  { "kod": "soba_zehirlenmesi", "ad": "Soba zehirlenmesi", "birimler": ["ambulans", "itfaiye"] },
+  { "kod": "cig", "ad": "Çığ, göçük", "birimler": ["ambulans", "itfaiye"] },
+  { "kod": "sikismali_kaza", "ad": "Sıkışmalı kaza", "birimler": ["ambulans", "polis", "itfaiye"] },
+  { "kod": "acil_degil", "ad": "Acil değil", "birimler": [] }
+ ]
+}

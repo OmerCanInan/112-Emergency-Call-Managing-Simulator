@@ -1,0 +1,162 @@
+{
+ "surum": 1,
+ "kaynak": "OpenStreetMap, ODbL, © OpenStreetMap katkıcıları",
+ "notlar": [
+  "Araç sayıları gerçek değil, demo için varsayılmıştır.",
+  "OSM'de 112 ambulans istasyonlarının çoğu işaretli olmadığından ambulanslar hastanelerde konuşlandırılmıştır."
+ ],
+ "birimler": [
+  {
+   "no": 1,
+   "ad": "AMB-01",
+   "tur": "ambulans",
+   "istasyon": "Numune Hastanesi",
+   "enlem": 39.909038,
+   "boylam": 41.2669226
+  },
+  {
+   "no": 2,
+   "ad": "AMB-02",
+   "tur": "ambulans",
+   "istasyon": "Numune Hastanesi",
+   "enlem": 39.909038,
+   "boylam": 41.2669226
+  },
+  {
+   "no": 3,
+   "ad": "AMB-03",
+   "tur": "ambulans",
+   "istasyon": "Erzurum Bölge Eğitim Ve Araştırma Hastanesi",
+   "enlem": 39.8876067,
+   "boylam": 41.2366137
+  },
+  {
+   "no": 4,
+   "ad": "AMB-04",
+   "tur": "ambulans",
+   "istasyon": "Erzurum Bölge Eğitim Ve Araştırma Hastanesi",
+   "enlem": 39.8876067,
+   "boylam": 41.2366137
+  },
+  {
+   "no": 5,
+   "ad": "AMB-05",
+   "tur": "ambulans",
+   "istasyon": "Palandöken Devlet Hastanesi",
+   "enlem": 39.9007459,
+   "boylam": 41.2677478
+  },
+  {
+   "no": 6,
+   "ad": "AMB-06",
+   "tur": "ambulans",
+   "istasyon": "Atatürk Üniversitesi Araştırma Hastanesi",
+   "enlem": 39.8967584,
+   "boylam": 41.2410005
+  },
+  {
+   "no": 7,
+   "ad": "AMB-07",
+   "tur": "ambulans",
+   "istasyon": "Atatürk Üniversitesi Araştırma Hastanesi",
+   "enlem": 39.8967584,
+   "boylam": 41.2410005
+  },
+  {
+   "no": 8,
+   "ad": "AMB-08",
+   "tur": "ambulans",
+   "istasyon": "Özel Buhara Hastanesi",
+   "enlem": 39.8961504,
+   "boylam": 41.2727695
+  },
+  {
+   "no": 9,
+   "ad": "AMB-09",
+   "tur": "ambulans",
+   "istasyon": "Aziziye 2 Nolu Acil Sağlık Hizmetleri İstasyonu",
+   "enlem": 39.9163185,
+   "boylam": 41.1992726
+  },
+  {
+   "no": 10,
+   "ad": "POL-01",
+   "tur": "polis",
+   "istasyon": "Erzurum İl Emniyet Müdürlüğü",
+   "enlem": 39.8989042,
+   "boylam": 41.2952405
+  },
+  {
+   "no": 11,
+   "ad": "POL-02",
+   "tur": "polis",
+   "istasyon": "Erzurum İl Emniyet Müdürlüğü",
+   "enlem": 39.8989042,
+   "boylam": 41.2952405
+  },
+  {
+   "no": 12,
+   "ad": "POL-03",
+   "tur": "polis",
+   "istasyon": "Yakutiye İlçe Emniyet Müdürlüğü",
+   "enlem": 39.9042912,
+   "boylam": 41.2675913
+  },
+  {
+   "no": 13,
+   "ad": "POL-04",
+   "tur": "polis",
+   "istasyon": "Gölbaşı Polis Merkezi Amirliği",
+   "enlem": 39.9094237,
+   "boylam": 41.2880305
+  },
+  {
+   "no": 14,
+   "ad": "POL-05",
+   "tur": "polis",
+   "istasyon": "Gürcükapı Polis Merkezi Amirliği",
+   "enlem": 39.9118661,
+   "boylam": 41.2721704
+  },
+  {
+   "no": 15,
+   "ad": "POL-06",
+   "tur": "polis",
+   "istasyon": "Şehit Murat Ellik Polis Merkezi",
+   "enlem": 39.8935513,
+   "boylam": 41.2674995
+  },
+  {
+   "no": 16,
+   "ad": "POL-07",
+   "tur": "polis",
+   "istasyon": "Dadaşkent Şehit Birol İli Polis Merkezi",
+   "enlem": 39.9131978,
+   "boylam": 41.1950003
+  },
+  {
+   "no": 17,
+   "ad": "ITF-01",
+   "tur": "itfaiye",
+   "istasyon": "İtfaiye Daire Başkanlığı",
+   "enlem": 39.9030332,
+   "boylam": 41.2921882
+  },
+  {
+   "no": 18,
+   "ad": "ITF-02",
+   "tur": "itfaiye",
+   "istasyon": "İtfaiye Daire Başkanlığı",
+   "enlem": 39.9030332,
+   "boylam": 41.2921882
+  },
+  {
+   "no": 19,
+   "ad": "ITF-03",
+   "tur": "itfaiye",
+   "istasyon": "Hilalkent İtfaiye",
+   "enlem": 39.9512396,
+   "boylam": 41.2972045
+  }
+ ]
+}
