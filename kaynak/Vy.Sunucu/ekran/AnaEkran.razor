@@ -10,12 +10,12 @@
         <VeriYukle Kalan="_durum.KalanCagri" Yukle="Yukle" />
         <button type="button" class="ana" aria-expanded="@(_form != null ? "true" : "false")" @onclick="FormAcKapat">Elle çağrı ekle</button>
     </header>
-    @if (_durum.OrnekVeri) { <p class="ornek">Örnek veri: arka uç henüz bağlı değil. Türler, birleştirmeler ve asılsızlık işaretleri hazır dosyadan gelir.</p> }
+    @if (_durum.Uyari != null) { <div class="mesaj"><Uyari Yazi="@_durum.Uyari" Hata="true" /></div> }
     @if (_mesaj != null) { <div class="mesaj"><Uyari Yazi="@_mesaj" Hata="_mesajHata" Kapat="() => _mesaj = null" /></div> }
     <main>
         <OlayListesi Durum="_durum" Bekleyenler="_bekleyen" Atananlar="_atanan" SeciliNo="_kart?.Olay.No" Sec="Sec" />
         <div class="orta">
-            <Harita Olaylar="_haritada" Birimler="_birimler" SeciliOlay="_kart?.Olay" Rota="_rota" RotaBirimi="_rotaBirimi"
+            <Harita Olaylar="_haritada" Birimler="_birimler" SeciliOlay="_kart?.Olay" Rota="_rota" RotaBirimi="_rotaBirimi" Adaylar="_adaylar"
                     KonumSeciliyor="_konumSeciliyor" YeniKonum="YeniKonum" Sec="Sec" KonumSecildi="KonumSecildi" />
             <ArayanListesi Kart="_kart" Ayir="Ayir" />
         </div>
@@ -27,14 +27,16 @@
         }
         else
         {
-            <OlayKarti Kart="_kart" RotaBirimi="_rotaBirimi" RotaGoster="RotaGoster" Ata="Ata" GeriAl="GeriAl" OlayYerinde="OlayYerinde" Birlestir="Birlestir" Kapat="Kapat" />
+            <OlayKarti Kart="_kart" RotaBirimi="_rotaBirimi" RotaGoster="RotaGoster" Birimler="_kartBirimleri" Adaylar="_adaylar" AdaylariAcKapat="AdaylariAcKapat" Ata="x => BirimVer(x.BirimNo, null, x.EkBirim)" Aktar="x => BirimVer(x.BirimNo, x.EskiOlay)" GeriAl="GeriAl" OlayYerinde="OlayYerinde" Birlestir="Birlestir" Kapat="Kapat" />
         }
     </main>
 </div>
 @code {
     private GenelDurum _durum = null!;
     private OlayOzeti[] _bekleyen = [], _atanan = [], _haritada = [];
+    private OlayOzeti[]? _adaylar;                                    // doluysa birleştirme listesi açıktır
     private BirimGorunumu[] _birimler = [];
+    private OneriGrubu[] _kartBirimleri = [];
     private OlayKartiBilgisi? _kart;
     private RotaCizimi? _rota;
     private int? _seciliNo, _rotaBirimi;
@@ -64,21 +66,26 @@
         _bekleyen = Yonlendirme.Bekleyenler();
         _atanan = Yonlendirme.Atananlar();
         _birimler = Yonlendirme.Birimler();
-        _haritada = [.. _atanan.Reverse(), .. _bekleyen.Reverse()];   // en öncelikli olay en son, yani en üste çizilir
         _kart = _seciliNo is { } n ? Yonlendirme.Getir(n) : null;
-        if (_kart == null) _seciliNo = null;
+        if (_kart == null) (_seciliNo, _adaylar) = (null, null);
+        _kartBirimleri = _kart != null ? Yonlendirme.ButunBirimler(_kart.Olay.No) : [];
+        if (_adaylar != null) _adaylar = Yonlendirme.BirlestirmeAdaylari(_kart!.Olay.No);
+        _haritada = _adaylar != null ? [.. _adaylar] : [.. _bekleyen, .. _atanan];
+        Array.Reverse(_haritada);                                     // en öncelikli olay en son, yani en üste çizilir
         _rotaBirimi = RotaBirimiSec();
         _rota = _kart != null && _rotaBirimi is { } b ? Yonlendirme.Rota(_kart.Olay.No, b) : null;
     }
 
-    // Seçilen birim hâlâ karttaysa o kalır; değilse önce atanan, sonra ilk öneri gösterilir.
+    // Seçilen birim kalır; seçim yoksa önce atanan, sonra ilk öneri gösterilir.
     private int? RotaBirimiSec()
     {
         if (_kart == null) return null;
+        // Bütün birimlerin yolu gösterilebilir.
+        if (_rotaBirimi is { } r) return r;
         int? ilk = null;
-        foreach (var b in _kart.Atananlar) { if (b.No == _rotaBirimi) return b.No; ilk ??= b.No; }
+        foreach (var b in _kart.Atananlar) ilk ??= b.No;
         foreach (var g in _kart.Oneriler)
-            foreach (var o in g.Birimler) { if (o.Birim.No == _rotaBirimi) return o.Birim.No; ilk ??= o.Birim.No; }
+            foreach (var o in g.Birimler) ilk ??= o.Birim.No;
         return ilk;
     }
 
@@ -86,18 +93,19 @@
 
     private void Sec(int no)
     {
-        (_seciliNo, _rotaBirimi, _mesaj) = (no, null, null);
+        (_seciliNo, _rotaBirimi, _mesaj, _adaylar) = (no, null, null, null);
         if (_form != null) FormAcKapat();
         Yenile();
     }
 
+    private void AdaylariAcKapat() { _adaylar = _adaylar == null ? [] : null; Yenile(); }
     private void RotaGoster(int birimNo) { _rotaBirimi = birimNo; Yenile(); }
 
     private void Yukle(int adet)
     {
         var s = Yonlendirme.Yukle(adet);
-        Goster($"{s.Okunan.ToString("N0", Bicim.Tr)} çağrı okundu: {s.Alinan.ToString("N0", Bicim.Tr)} alındı, {s.Alinmayan.ToString("N0", Bicim.Tr)} alınmadı"
-             + (s.Alinmayan > 0 ? " (hizmet alanının dışında)." : "."));
+        Goster($"{s.Okunan.ToString("N0", Bicim.Tr)} çağrı okundu: {s.Alinan.ToString("N0", Bicim.Tr)} alındı, {(s.AlanDisi + s.CokUzun).ToString("N0", Bicim.Tr)} alınmadı."
+             + (s.AlanDisi > 0 ? $" Hizmet alanının dışında: {s.AlanDisi.ToString("N0", Bicim.Tr)}." : "") + (s.CokUzun > 0 ? $" Metni çok uzun: {s.CokUzun}." : ""));
         Yenile();
     }
 
@@ -122,10 +130,15 @@
         Goster("Çağrı eklendi.");
     }
 
-    private void Ata(int birimNo)
+    private void BirimVer(int birimNo, int? eskiOlay, bool ekBirim = false)
     {
-        if (Yonlendirme.Ata(_kart!.Olay.No, birimNo) is { } hata) Goster(hata, true);
-        else _rotaBirimi = birimNo;
+        var hata = eskiOlay is { } e ? Yonlendirme.Aktar(_kart!.Olay.No, birimNo, e) : Yonlendirme.Ata(_kart!.Olay.No, birimNo, ekBirim);
+        if (hata != null) Goster(hata, true);
+        else
+        {
+            _rotaBirimi = birimNo;
+            if (eskiOlay != null) Goster($"{_birimler[birimNo - 1].Ad}, olay {eskiOlay} yerine bu olaya gidiyor.");
+        }
         Yenile();
     }
 
@@ -142,7 +155,7 @@
     private void Birlestir(int digerNo)
     {
         var ikisi = (_kart!.Olay.No, digerNo);
-        _seciliNo = Yonlendirme.Birlestir(ikisi.No, digerNo);
+        (_seciliNo, _adaylar) = (Yonlendirme.Birlestir(ikisi.No, digerNo), null);
         Goster($"Olay {(_seciliNo == digerNo ? ikisi.No : digerNo)}, olay {_seciliNo} ile birleşti.");
         Yenile();
     }

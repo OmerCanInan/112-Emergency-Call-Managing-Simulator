@@ -13,6 +13,10 @@
         else if (o.KonumBelirsiz) { <Uyari Yazi="Konum belirsiz. Süreler yanlış olabilir." /> }
         @if (Kart.AsilsizOlabilir) { <Uyari Yazi="Asılsız olabilir. Bu işaret sırayı değiştirmez." /> }
 
+        <div class="son">
+            <BirlestirmeSecimi Adaylar="Adaylar" AcKapat="AdaylariAcKapat" Birlestir="Birlestir" />
+            <button type="button" @onclick="() => Kapat.InvokeAsync(o.No)">Olayı kapat</button>
+        </div>
         @if (Kart.Atananlar.Length > 0)
         {
             <h3>Atanan birimler</h3>
@@ -21,19 +25,19 @@
                 <DurumDugmeleri @key="b.No" Birim="b" Secili="@(b.No == RotaBirimi)" RotaGoster="RotaGoster" OlayYerinde="OlayYerinde" GeriAl="GeriAl" />
             }
         }
-        <BirimOnerileri Kart="Kart" RotaBirimi="RotaBirimi" RotaGoster="RotaGoster" Ata="Ata" />
+        <BirimSecimi Olay="o" Gruplar="Birimler" RotaBirimi="RotaBirimi" RotaGoster="RotaGoster" Ata="Ata" Aktar="Aktar" />
         <PuanAciklamasi Puan="Kart.Puan" Tur="@OlayTurleri.Bul(o.Tur)?.Ad" />
-        <div class="son">
-            <BirlestirmeSecimi @key="o.No" OlayNo="o.No" Birlestir="Birlestir" />
-            <button type="button" @onclick="() => Kapat.InvokeAsync(o.No)">Olayı kapat</button>
-        </div>
     }
 </section>
 @code {
     [Parameter] public OlayKartiBilgisi? Kart { get; set; }
     [Parameter] public int? RotaBirimi { get; set; }
     [Parameter] public EventCallback<int> RotaGoster { get; set; }
-    [Parameter] public EventCallback<int> Ata { get; set; }
+    [Parameter] public OneriGrubu[] Birimler { get; set; } = [];
+    [Parameter] public OlayOzeti[]? Adaylar { get; set; }
+    [Parameter] public EventCallback AdaylariAcKapat { get; set; }
+    [Parameter] public EventCallback<(int BirimNo, bool EkBirim)> Ata { get; set; }
+    [Parameter] public EventCallback<(int BirimNo, int EskiOlay)> Aktar { get; set; }
     [Parameter] public EventCallback<int> GeriAl { get; set; }
     [Parameter] public EventCallback<int> OlayYerinde { get; set; }
     [Parameter] public EventCallback<int> Birlestir { get; set; }

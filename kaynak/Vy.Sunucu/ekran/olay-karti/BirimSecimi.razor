@@ -1,0 +1,36 @@
+@namespace Vy.Sunucu.Ekran.OlayKarti_
+<h3>Birimler</h3>
+@if (Olay.Tur == null) { <p class="aciklama">Tür bilinmiyor. Hangi birimin gideceğini metne göre seç.</p> }
+else if (Olay.Tur == OlayTurleri.AcilDegil) { <p class="aciklama">Bu tür için birim gerekmiyor. Metni okuyup olayı kapatabilir ya da yine de birim seçebilirsin.</p> }
+@foreach (var g in Gruplar)
+{
+    var gerekli = Olay.Tur != null && Array.IndexOf(Olay.Eksik, g.Tur) >= 0;
+    var bosta = Bosta(g);
+    <h4>@OlayTurleri.Ad(g.Tur)<span>@(gerekli ? "gerekiyor, " : "")@(bosta == 0 ? "boşta yok" : $"{bosta} boşta")</span></h4>
+    @foreach (var b in g.Birimler)
+    {
+        <div class="birim-satiri" @key="b.Birim.No">
+            <button type="button" class="birim-sec tek" title="@b.Birim.Istasyon" aria-pressed="@(b.Birim.No == RotaBirimi ? "true" : "false")" @onclick="() => RotaGoster.InvokeAsync(b.Birim.No)">
+                <b>@b.Birim.Ad</b><small>@(b.Birim.OlayNo is { } n ? $"Olay {n}, {Bicim.Durum(b.Birim.Durum)}" : b.Birim.Istasyon)</small><SureYazisi Saniye="b.SureSn" Yoksa="@(Olay.Enlem == null ? "süre yok" : "yol yok")" />
+            </button>
+            @if (b.Birim.OlayNo is { } eski) { <button type="button" disabled="@(b.Birim.Durum == BirimDurumu.OlayYerinde)" aria-label="@b.Birim.Ad birimini bu olaya aktar" @onclick="() => Aktar.InvokeAsync((b.Birim.No, eski))">Aktar</button> }
+            else { <button type="button" class="@(gerekli ? "ana" : "")" aria-label="@b.Birim.Ad birimini ata" @onclick="() => Ata.InvokeAsync((b.Birim.No, Array.IndexOf(Olay.Eksik, g.Tur) < 0))">Ata</button> }
+        </div>
+    }
+}
+@code {
+    [Parameter, EditorRequired] public OlayOzeti Olay { get; set; } = null!;
+    [Parameter, EditorRequired] public OneriGrubu[] Gruplar { get; set; } = [];
+    [Parameter] public int? RotaBirimi { get; set; }
+    [Parameter] public EventCallback<int> RotaGoster { get; set; }
+    /// <summary>EkBirim: olay bu türü beklemiyor.</summary>
+    [Parameter] public EventCallback<(int BirimNo, bool EkBirim)> Ata { get; set; }
+    [Parameter] public EventCallback<(int BirimNo, int EskiOlay)> Aktar { get; set; }
+
+    private static int Bosta(OneriGrubu g)
+    {
+        var n = 0;
+        foreach (var b in g.Birimler) if (b.Birim.Durum == BirimDurumu.Bosta) n++;
+        return n;
+    }
+}

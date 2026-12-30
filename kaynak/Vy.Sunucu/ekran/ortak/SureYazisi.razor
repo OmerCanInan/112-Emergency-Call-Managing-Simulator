@@ -1,3 +1,5 @@
 @namespace Vy.Sunucu.Ekran.Ortak
-<span class="sure">@(Saniye is { } s ? Bicim.Sure(s) : "süre yok")</span>
-@code { [Parameter, EditorRequired] public int? Saniye { get; set; } }
+<span class="sure">@(Saniye is { } s ? Bicim.Sure(s) : Yoksa)</span>
+@code {
+    [Parameter, EditorRequired] public int? Saniye { get; set; }
+    [Parameter] public string Yoksa { get; set; } = "süre yok"; }
