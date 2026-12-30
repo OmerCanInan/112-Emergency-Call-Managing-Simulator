@@ -3,8 +3,7 @@ using Vy.Sunucu.Modeller;
 namespace Vy.Sunucu.Arayuz;
 
 /// <summary>
-/// Ekranın arka uçtan istediği her şey. Ekran başka hiçbir sınıfı çağırmaz.
-/// Şimdilik OrnekYonlendirme cevap verir; arka uç yazılınca aynı arayüzü VyMotoru ve servisleri karşılar.
+/// Ekranın arka uçtan istediği her şey. Ekran başka hiçbir sınıfı çağırmaz; karşılığı VyMotoru'dur.
 /// Hata döndüren işlemler: null ise işlem yapıldı, değilse yönlendiriciye gösterilecek cümledir.
 /// </summary>
 public interface IYonlendirme
@@ -32,7 +31,12 @@ public interface IYonlendirme
     void Kapat(int olayNo);
 
     // AtamaServisi
-    string? Ata(int olayNo, int birimNo);
+    /// <summary>ekBirim: olayın beklemediği türden seçildi. Yalnızca o zaman aynı türden ikinci birim de atanabilir.</summary>
+    string? Ata(int olayNo, int birimNo, bool ekBirim = false);
+    /// <summary>Başka olaya giden birimi bu olaya yönlendirir. eskiOlayNo ekranda görünen olaydır; birim o arada yer değiştirdiyse aktarılmaz.</summary>
+    string? Aktar(int olayNo, int birimNo, int eskiOlayNo);
+    /// <summary>Bu olayda olmayan bütün birimler, durumlarıyla. Gereken türler önce; her türde süresi kısa olan önde.</summary>
+    OneriGrubu[] ButunBirimler(int olayNo);
     void GeriAl(int olayNo, int birimNo);
     void OlayYerinde(int birimNo);
 

@@ -7,9 +7,14 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
 
-  <!-- Örnek verinin JSON dosyaları web içeriği değildir; programla birlikte kopyalanır. -->
+  <!-- Ders kuralı: hazır koleksiyon yok. Bu iki ad alanı kapalı olduğu için List, Dictionary ve LINQ yanlışlıkla kullanılırsa derleme durur. -->
   <ItemGroup>
-    <Content Update="OrnekVeri/*.json" CopyToOutputDirectory="PreserveNewest" />
+    <Using Remove="System.Collections.Generic" />
+    <Using Remove="System.Linq" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Vy.Yapilar/Vy.Yapilar.csproj" />
   </ItemGroup>
 
 </Project>

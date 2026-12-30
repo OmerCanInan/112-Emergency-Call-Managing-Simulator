@@ -1,5 +1,9 @@
 <Solution>
   <Folder Name="/kaynak/">
     <Project Path="kaynak/Vy.Sunucu/Vy.Sunucu.csproj" />
+    <Project Path="kaynak/Vy.Yapilar/Vy.Yapilar.csproj" />
+  </Folder>
+  <Folder Name="/testler/">
+    <Project Path="testler/Vy.Testler/Vy.Testler.csproj" />
   </Folder>
 </Solution>
