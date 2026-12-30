@@ -1,20 +1,17 @@
 @namespace Vy.Sunucu.Ekran.OlayKarti_
-@inject IYonlendirme Yonlendirme
-<button type="button" aria-expanded="@(_adaylar != null ? "true" : "false")" @onclick="AcKapat">Başka olayla birleştir</button>
-@if (_adaylar != null)
+<button type="button" aria-expanded="@(Adaylar != null ? "true" : "false")" @onclick="AcKapat">Başka olayla birleştir</button>
+@if (Adaylar != null)
 {
     <div class="adaylar">
-        <p class="aciklama">@(_adaylar.Length == 0 ? "Birleştirilecek başka açık olay yok." : "Aynı türdekiler ve yakındakiler önce gelir. İlk çağrısı eski olan olay kalır.")</p>
-        @foreach (var a in _adaylar)
+        <p class="aciklama">@(Adaylar.Length == 0 ? "Birleştirilecek başka açık olay yok." : "Haritada yalnızca bu olay ve adaylar görünür. İlk çağrısı eski olan olay kalır.")</p>
+        @foreach (var a in Adaylar)
         {
-            <button type="button" class="aday" @key="a.No" @onclick="() => Birlestir.InvokeAsync(a.No)"><b>Olay @a.No · @Bicim.TurAdi(a)</b><span>@(a.Metin == "" ? "Metin yok" : a.Metin)</span></button>
+            <button type="button" class="aday" @key="a.No" @onclick="() => Birlestir.InvokeAsync(a.No)"><b>Olay @a.No · @Bicim.TurAdi(a)@(a.Enlem == null ? " · konum yok" : "")</b><span>@(a.Metin == "" ? "Metin yok" : a.Metin)</span></button>
         }
     </div>
 }
 @code {
-    private OlayOzeti[]? _adaylar;
-    [Parameter, EditorRequired] public int OlayNo { get; set; }
+    [Parameter] public OlayOzeti[]? Adaylar { get; set; }
+    [Parameter] public EventCallback AcKapat { get; set; }
     [Parameter] public EventCallback<int> Birlestir { get; set; }
-
-    private void AcKapat() => _adaylar = _adaylar == null ? Yonlendirme.BirlestirmeAdaylari(OlayNo) : null;
 }

@@ -37,9 +37,12 @@
     private IJSObjectReference? _modul, _harita;
     private DotNetObjectReference<Harita>? _ben;
     private int? _odak;
+    private bool _adaylarSigdi;
 
     [Parameter, EditorRequired] public OlayOzeti[] Olaylar { get; set; } = [];
     [Parameter, EditorRequired] public BirimGorunumu[] Birimler { get; set; } = [];
+    /// <summary>Doluysa birleştirme listesi açıktır; Olaylar yalnızca adaylardır ve harita hepsini gösterecek kadar uzaklaşır.</summary>
+    [Parameter] public OlayOzeti[]? Adaylar { get; set; }
     [Parameter] public OlayOzeti? SeciliOlay { get; set; }
     [Parameter] public RotaCizimi? Rota { get; set; }
     [Parameter] public int? RotaBirimi { get; set; }
@@ -78,6 +81,22 @@
             _odak = SeciliNo;
             if (SeciliOlay is { Enlem: { } e, Boylam: { } b }) await _harita.InvokeVoidAsync("goster", HaritaOlcu.X(b), HaritaOlcu.Y(e));
         }
+        if (_harita == null) return;
+        if (Adaylar is { Length: > 0 } && !_adaylarSigdi) await AdaylariSigdir();
+        _adaylarSigdi = Adaylar is { Length: > 0 };
+        await _harita.InvokeVoidAsync("diz");                         // üst üste binen numaraları ayır
+    }
+
+    private async Task AdaylariSigdir()
+    {
+        var (x0, y0, x1, y1) = (double.MaxValue, double.MaxValue, double.MinValue, double.MinValue);
+        foreach (var o in (OlayOzeti?[])[SeciliOlay, .. Adaylar!])
+        {
+            if (o is not { Enlem: { } e, Boylam: { } b }) continue;
+            var (x, y) = (HaritaOlcu.X(b), HaritaOlcu.Y(e));
+            (x0, y0, x1, y1) = (Math.Min(x0, x), Math.Min(y0, y), Math.Max(x1, x), Math.Max(y1, y));
+        }
+        if (x1 >= x0) await _harita!.InvokeVoidAsync("sigdir", x0, y0, x1, y1);
     }
 
     private async Task Cagir(string ad, params object[] deger) { if (_harita != null) await _harita.InvokeVoidAsync(ad, deger); }

@@ -1,12 +1,18 @@
 @namespace Vy.Sunucu.Ekran.Harita_
 <g transform="translate(@Bicim.Svg(HaritaOlcu.X(Olay.Boylam!.Value)) @Bicim.Svg(HaritaOlcu.Y(Olay.Enlem!.Value)))" class="tikla" @onclick="() => Sec.InvokeAsync(Olay.No)">
-    <title>@Bicim.TurAdi(Olay), öncelik @Bicim.Sayi(Olay.Oncelik)</title>
+    <title>Olay @Olay.No, @Bicim.TurAdi(Olay), öncelik @Bicim.Sayi(Olay.Oncelik)</title>
     <g class="isaret olay @Bicim.Duzey(Olay.Puan).Sinif @(Secili ? "secili" : "") @(Olay.KonumBelirsiz ? "belirsiz" : "")">
-        @if (Secili) { <circle class="halka" r="21" /> }
-        <circle r="@(Secili ? 15 : 12)" /><text y="4.5">@Bicim.Sayi(Olay.Oncelik)</text>
+        <path class="ip" /><circle class="nokta" r="3.5" />
+        <g class="etiket">
+            @if (Secili) { <rect class="halka" x="@(-En / 2 - 5)" y="-18" width="@(En + 10)" height="36" rx="18" /> }
+            <rect x="@(-En / 2)" y="@(Secili ? -13 : -11)" width="@En" height="@(Secili ? 26 : 22)" rx="@(Secili ? 13 : 11)" /><text y="@(Secili ? 5 : 4)">@Olay.No</text>
+        </g>
     </g>
 </g>
 @code {
+    // Etiket, numaranın basamak sayısına göre genişler; 9.998 numaralı olay da okunur.
+    private int En => (Secili ? 18 : 14) + (Secili ? 10 : 8) * Math.Max(2, Olay.No.ToString().Length);
+
     [Parameter, EditorRequired] public OlayOzeti Olay { get; set; } = null!;
     [Parameter] public bool Secili { get; set; }
     [Parameter] public EventCallback<int> Sec { get; set; }

@@ -7,7 +7,21 @@ export function kur(svg, dotnet) {
     const parmaklar = new Map(), birak = new AbortController(), s = { signal: birak.signal };
 
     const olcek = () => svg.getScreenCTM()?.a || 1;           // bir metre kaç piksel
-    const isaretler = () => svg.style.setProperty('--k', 1 / olcek());   // işaretler her yakınlıkta aynı boyda kalır
+    const isaretler = () => { svg.style.setProperty('--k', 1 / olcek()); diz(); };   // işaretler her yakınlıkta aynı boyda kalır
+    function diz() {                                          // üst üste binen olay numaralarını yukarı ya da aşağı kaydırır
+        const k = olcek(), dolu = [];
+        for (const o of [...svg.querySelectorAll('.isaret.olay')].reverse()) {   // en üstteki (seçili, en öncelikli) yerinde kalır
+            const m = o.parentNode.transform.baseVal[0].matrix, e = o.querySelector('.etiket'), r = e.lastElementChild.previousElementSibling;
+            const x = m.e * k, y = m.f * k, en = r.width.baseVal.value / 2 + 1, boy = r.height.baseVal.value / 2 + 1;
+            const bos = d => dolu.every(q => Math.abs(q.x - x) >= q.en + en || Math.abs(q.y - y - d) >= q.boy + boy);
+            let d = 0;
+            for (let i = 1; !bos(d) && i < 80; i++) d = (i % 2 ? -1 : 1) * Math.ceil(i / 2) * 6;
+            dolu.push({ x, y: y + d, en, boy });
+            e.setAttribute('transform', `translate(0 ${d})`);
+            o.classList.toggle('kaydi', d !== 0);
+            o.querySelector('.ip').setAttribute('d', `M0 0V${d}`);
+        }
+    }
     const yer = (x, y) => new DOMPoint(x, y).matrixTransform(svg.getScreenCTM().inverse());
     function ayarla(x, y, en, boy) {
         const k = Math.min(Math.max(en, 500), 30000) / en;
@@ -59,6 +73,12 @@ export function kur(svg, dotnet) {
     return {
         yakinlastir: k => yakinlastir(k),
         basa: () => ayarla(...ilk),
+        diz,
+        sigdir(x0, y0, x1, y1) {                               // verilen kutunun tamamını göster
+            const r = svg.getBoundingClientRect(), en = Math.max((x1 - x0) * 1.35, 600), boy = Math.max((y1 - y0) * 1.5, 600);
+            const k = Math.min(r.width / en, r.height / boy);
+            ayarla((x0 + x1 - r.width / k) / 2, (y0 + y1 - r.height / k) / 2, r.width / k, r.height / k);
+        },
         goster(x, y) {                                         // seçilen olay görünmüyorsa haritayı ona kaydır
             const r = svg.getBoundingClientRect(), a = yer(r.left, r.top), z = yer(r.right, r.bottom), m = 1 / olcek();   // üstte düğmeler, altta künye var
             if (x < a.x + 30 * m || x > z.x - 30 * m || y < a.y + 80 * m || y > z.y - 60 * m) ayarla(x - b.width / 2, y - b.height / 2, b.width, b.height);
